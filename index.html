@@ -47,6 +47,12 @@ footer{text-align:center;font-size:12px;line-height:1.5;color:var(--mut);padding
 footer b{font-weight:400;color:var(--pri)}
 @media(max-width:480px){.hero h1{font-size:26px}.hero{padding:28px 14px 58px}.stat b{font-size:18px}.stat span{font-size:13px}.stat{padding:12px 4px;gap:3px}.stats{gap:8px}}
 @media(prefers-reduced-motion:reduce){a.ch{transition:none}a.ch:hover{transform:none}}
+.paper.exam .ph .pn{background:linear-gradient(140deg,#1e7a3c,#2e9a52);box-shadow:0 3px 8px rgba(30,122,60,.3);font-size:22px}
+.paper.exam .ph h2{color:#1e7a3c}
+a.ch.ex .n{border-color:#1e7a3c;color:#1e7a3c;background:#eef8f1;font-size:20px}
+a.ch.ex .go{background:#1e7a3c}
+a.ch.ex:hover{border-color:#1e7a3c;box-shadow:0 6px 16px rgba(30,122,60,.16)}
+a.ch.tch{border-style:dashed}
 </style></head><body>
 <header class="hero">
   <div class="badge">এইচএসসি · অর্থনীতি</div>
@@ -68,7 +74,8 @@ var PAPERS=[
 [2,"ভোক্তা ও উৎপাদকের আচরণ",239,"chapter2.html",6],
 [5,"শ্রমবাজার",136,"chapter5.html",5],
 [6,"মূলধন",101,"chapter6.html",5],
-[7,"সংগঠন",124,"chapter7.html",8]
+[7,"সংগঠন",124,"chapter7.html",8],
+[10,"মুদ্রা ও ব্যাংক ব্যবস্থা",160,"chapter10.html",6]
 ]],
 ["২","অর্থনীতি ২য় পত্র",[
 [1,"বাংলাদেশের অর্থনীতির পরিচয়",134,"paper2-chapter1.html",4],
@@ -90,5 +97,11 @@ document.getElementById("list").innerHTML=PAPERS.map(function(p){
 document.getElementById("sP").textContent=bn(PAPERS.length)+"টি";
 document.getElementById("sC").textContent=bn(nc)+"টি";
 document.getElementById("sQ").textContent=bn(nq)+"টি";
+/* পরীক্ষা কুইজ: শিক্ষার্থীর কার্ড, আর শিক্ষকের লিংকে পরীক্ষা তৈরির বোতাম */
+document.getElementById("list").insertAdjacentHTML("afterbegin",'<section class="paper exam"><div class="ph"><span class="pn">✎</span><div><h2>পরীক্ষা কুইজ</h2><small>শিক্ষকের দেওয়া কোড, রোল ও পিন দিয়ে পরীক্ষা দাও</small></div></div><div class="chs">'+
+ '<a class="ch ex" href="exam.html"><span class="n">✓</span><span class="t"><span class="nm"><em>অনলাইন পরীক্ষা</em>পরীক্ষায় অংশ নাও</span><span class="chips"><span class="chip g">একবারই দেওয়া যাবে</span><span class="chip g">⏱ সময় নির্দিষ্ট</span></span></span><span class="go" aria-hidden="true">›</span></a>'+
+ (TQ?'<a class="ch ex tch" href="exam-builder.html"><span class="n">+</span><span class="t"><span class="nm"><em>শুধু শিক্ষকের জন্য</em>পরীক্ষা তৈরি করো</span><span class="chips"><span class="chip g">প্রশ্ন বাছাই</span><span class="chip g">ফলাফল গুগল শিটে</span></span></span><span class="go" aria-hidden="true">›</span></a>'+
+ '<a class="ch ex tch" href="question-editor.html"><span class="n">✎</span><span class="t"><span class="nm"><em>শুধু শিক্ষকের জন্য</em>প্রশ্ন সম্পাদনা</span><span class="chips"><span class="chip g">প্রশ্ন সংশোধন</span><span class="chip g">নতুন প্রশ্ন যোগ</span></span></span><span class="go" aria-hidden="true">›</span></a>':'')+
+ '</div></section>');
 </script>
 </body></html>
