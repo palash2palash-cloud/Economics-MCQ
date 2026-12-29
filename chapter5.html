@@ -337,5 +337,38 @@ function finish() {
 $("btnReview").onclick = () => $("rList").classList.toggle("hidden");
 $("btnAgain").onclick = () => { $("result").classList.add("hidden"); $("start").classList.remove("hidden"); window.scrollTo(0, 0); };
 </script>
+<!--exam-lock-->
+<script src="exam-config.js"></script>
+<script>
+// পরীক্ষা চলাকালে এই অধ্যায়ের অনুশীলন কুইজ বন্ধ থাকে (শিক্ষকের লিংকে খোলা)
+(function () {
+  var API = (window.EXAM_API || "").trim();
+  if (!API || /[?&]teacher=palash2026\b/.test(location.search)) return;
+  var file = decodeURIComponent(location.pathname.split("/").pop() || "").replace(/\.html$/, "");
+  var btn = document.getElementById("btnStart"), old = btn.textContent, shut = false;
+  function check(cb) {
+    var done = false, t = setTimeout(function () { if (!done) { done = true; cb(false); } }, 8000);
+    fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "locked", file: file }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!done) { done = true; clearTimeout(t); cb(!!(d && d.locked)); } })
+      .catch(function () { if (!done) { done = true; clearTimeout(t); cb(false); } });
+  }
+  function lock() {
+    if (shut) return; shut = true;
+    try { clearInterval(tick); } catch (e) {}
+    ["start", "quiz", "result", "modal"].forEach(function (id) { var el = document.getElementById(id); if (el) el.classList.add("hidden"); });
+    var c = document.createElement("section");
+    c.className = "card center"; c.id = "examLock";
+    c.innerHTML = '<svg width="64" height="58" viewBox="0 0 64 58" aria-hidden="true" style="display:block;margin:0 auto"><path d="M32 3 L61 54 H3 Z" fill="#b3261e" stroke="#b3261e" stroke-width="5" stroke-linejoin="round"/><rect x="29" y="19" width="6" height="20" rx="3" fill="#fff"/><circle cx="32" cy="46" r="3.6" fill="#fff"/></svg><h2 style="margin:8px 0 6px;font-weight:normal;color:var(--acc)">এখন এই অধ্যায়ের পরীক্ষা চলছে</h2>' +
+      '<p style="margin:0;color:var(--muted)">পরীক্ষা শেষ হলে এই অধ্যায়ের অনুশীলন কুইজ আবার খুলে যাবে। অন্য অধ্যায়ের কুইজ এখনও দেওয়া যাবে।</p>' +
+      '<p style="margin:14px 0 0"><a class="btn" href="index.html" style="text-decoration:none;display:inline-block">অধ্যায় তালিকায় ফিরে যাও</a></p>';
+    document.querySelector(".wrap").appendChild(c);
+    window.scrollTo(0, 0);
+  }
+  btn.disabled = true; btn.textContent = "একটু অপেক্ষা করো...";
+  check(function (l) { if (l) return lock(); btn.disabled = false; btn.textContent = old; });
+  setInterval(function () { if (!shut) check(function (l) { if (l) lock(); }); }, 60000);
+})();
+</script>
 </body>
 </html>
