@@ -91,6 +91,7 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:20px 16px 28p
 .prog i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
 .q{scroll-margin-top:90px}
 .q.miss{border-color:var(--warn);box-shadow:0 0 0 2px #f3dfbd}
+.row2{display:flex;gap:10px}.row2>div{flex:1}
 .rules{margin:8px 0 0;padding-left:22px;font-size:16px;color:#444}
 .rules li{margin:2px 0}
 .subwrap{margin-top:18px}
@@ -112,16 +113,30 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:20px 16px 28p
     <li>পরীক্ষা একবারই দেওয়া যাবে।</li>
     <li>উত্তর বাছাই করলে ঠিক না ভুল তা দেখাবে না। জমা দেওয়ার আগে উত্তর বদলাতে পারবে।</li>
     <li>সময় শেষ হলে উত্তরগুলো নিজে থেকেই জমা হয়ে যাবে।</li>
-    <li>পেজ বন্ধ হয়ে গেলে একই রোল ও পিন দিয়ে আবার ঢুকলে বাকি সময় পাবে, কিন্তু সময় থেমে থাকবে না।</li>
+    <li>পেজ বন্ধ হয়ে গেলে একই তথ্য দিয়ে আবার ঢুকলে বাকি সময় পাবে, কিন্তু সময় থেমে থাকবে না।</li>
   </ul>
   <div id="codeWrap">
     <label for="inCode">পরীক্ষার কোড</label>
     <input type="text" id="inCode" autocomplete="off" placeholder="যেমন: K7P2Q" style="text-transform:uppercase">
   </div>
+  <div id="openWrap" class="hidden">
+    <label for="inName">তোমার নাম</label>
+    <input type="text" id="inName" autocomplete="name" maxlength="60">
+  </div>
   <label for="inRoll">রোল নম্বর</label>
-  <input type="tel" id="inRoll" autocomplete="off" inputmode="numeric">
-  <label for="inPin">গোপন পিন</label>
-  <input type="password" id="inPin" autocomplete="off" inputmode="numeric">
+  <input type="tel" id="inRoll" autocomplete="off" inputmode="numeric" maxlength="15">
+  <div id="openWrap2" class="hidden">
+    <div class="row2">
+      <div><label for="inCls">শ্রেণি</label>
+      <select id="inCls"><option value="">বেছে নাও</option><option>একাদশ</option><option>দ্বাদশ</option><option>অন্যান্য</option></select></div>
+      <div><label for="inSecS">শাখা</label>
+      <input type="text" id="inSecS" maxlength="30" placeholder="যেমন: ক, খ, বিজ্ঞান"></div>
+    </div>
+  </div>
+  <div id="pinWrap">
+    <label for="inPin">গোপন পিন</label>
+    <input type="password" id="inPin" autocomplete="off" inputmode="numeric">
+  </div>
   <div class="center" style="margin-top:18px"><button class="btn" id="btnLogin">পরীক্ষা শুরু করো</button></div>
   <div id="loginMsg" class="msg hidden"></div>
 </section>
@@ -183,7 +198,23 @@ let ans = {};          // original index -> option
 let left = 0, tick = null, sending = false, endAt = 0;
 
 const urlCode = (new URLSearchParams(location.search).get("id") || "").toUpperCase().trim();
-if (urlCode) { $("inCode").value = urlCode; $("codeWrap").classList.add("hidden"); }
+let OPEN = false, infoFor = "";
+function setMode(open) {
+  OPEN = open;
+  $("openWrap").classList.toggle("hidden", !open); $("openWrap2").classList.toggle("hidden", !open);
+  $("pinWrap").classList.toggle("hidden", open);
+}
+async function getInfo(code) {
+  if (!code || code === infoFor || !API) return;
+  infoFor = code;
+  try {
+    const d = await call({ action: "info", code });
+    if (d.ok) { setMode(!!d.open); $("hTitle").textContent = d.title; if (!d.active) msg($("loginMsg"), "পরীক্ষাটি এখন বন্ধ আছে।", "err"); else $("loginMsg").classList.add("hidden"); }
+    else { msg($("loginMsg"), d.msg, "err"); infoFor = ""; }
+  } catch (e) { infoFor = ""; }
+}
+if (urlCode) { $("inCode").value = urlCode; $("codeWrap").classList.add("hidden"); getInfo(urlCode); }
+$("inCode").addEventListener("change", () => getInfo(en($("inCode").value).toUpperCase()));
 
 function msg(el, text, kind) { el.textContent = text; el.className = "msg " + kind; }
 async function call(body) {
@@ -192,18 +223,21 @@ async function call(body) {
   if (!r.ok) throw new Error("সার্ভার সাড়া দেয়নি");
   return r.json();
 }
-const store = () => "exam_" + S.code + "_" + S.roll;
+const store = () => "exam_" + S.code + "_" + S.key;
 function save() { try { localStorage.setItem(store(), JSON.stringify(ans)); } catch (e) {} }
 
 $("btnLogin").onclick = async () => {
   const code = en($("inCode").value).toUpperCase(), roll = en($("inRoll").value), pin = en($("inPin").value);
+  const name = $("inName").value.trim(), cls = $("inCls").value, sec = $("inSecS").value.trim();
   const m = $("loginMsg");
-  if (!code || !roll || !pin) return msg(m, "কোড, রোল ও পিন সব ঘর পূরণ করো।", "err");
+  if (!code) return msg(m, "পরীক্ষার কোড লেখো।", "err");
+  if (infoFor !== code) await getInfo(code);
+  if (OPEN ? (!name || !roll || !cls || !sec) : (!roll || !pin)) return msg(m, OPEN ? "নাম, রোল, শ্রেণি ও শাখা সব ঘর পূরণ করো।" : "রোল ও পিন দুটোই লেখো।", "err");
   $("btnLogin").disabled = true; msg(m, "অপেক্ষা করো, পরীক্ষা খোলা হচ্ছে...", "info");
   try {
-    const d = await call({ action: "login", code, roll, pin });
+    const d = await call({ action: "login", code, roll, pin, name, cls, sec });
     if (!d.ok) { msg(m, d.msg || "ঢোকা যায়নি", "err"); $("btnLogin").disabled = false; return; }
-    S = { code: d.code || code, roll, pin, name: d.name, title: d.title };
+    S = { code: d.code || code, roll, pin, name: d.name, title: d.title, cls, sec, key: roll + (OPEN ? "_" + cls + "_" + sec : "") };
     $("hTitle").textContent = d.title;
     document.title = d.title + " | পরীক্ষা কুইজ";
     if (d.done) return showResult(d.result, null, "তুমি এই পরীক্ষা আগেই দিয়েছ। আগের ফলাফল দেখানো হলো।");
@@ -226,7 +260,7 @@ function seeded(seed) { let x = 0; for (const c of seed) x = (x * 31 + c.charCod
 function startExam(d) {
   list = d.questions.map((q, i) => Object.assign({ i }, q));
   if (d.shuffle) { // একই শিক্ষার্থী আবার ঢুকলে একই ক্রম পাবে
-    const r = seeded(S.code + S.roll), g = groups(list);
+    const r = seeded(S.code + S.key), g = groups(list);
     for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
     list = g.flat();
   }
@@ -304,7 +338,7 @@ async function send(auto) {
   $("subMsg").scrollIntoView({ behavior: "smooth", block: "center" });
   const n = list.length, arr = Array.from({ length: n }, (_, i) => ans[i] != null ? ans[i] : -1);
   try {
-    const d = await call({ action: "submit", code: S.code, roll: S.roll, pin: S.pin, answers: arr });
+    const d = await call({ action: "submit", code: S.code, roll: S.roll, pin: S.pin, name: S.name, cls: S.cls, sec: S.sec, answers: arr });
     if (!d.ok) throw new Error(d.msg || "জমা হয়নি");
     try { localStorage.removeItem(store()); } catch (e) {}
     showResult(d.result, d.key, d.already ? "তোমার উত্তর আগেই জমা হয়েছিল।" : "তোমার উত্তর জমা হয়েছে।");

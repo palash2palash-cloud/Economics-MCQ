@@ -163,9 +163,12 @@ table.ex-t th{color:var(--muted);font-weight:normal}
   <h2 style="margin:0 0 4px;font-weight:normal;color:var(--acc)">নতুন পরীক্ষা</h2>
   <label for="inTitle">পরীক্ষার শিরোনাম</label>
   <input type="text" id="inTitle" placeholder="যেমন: অর্থনীতি ১ম পত্র । সাপ্তাহিক পরীক্ষা-১">
+  <label>কারা পরীক্ষা দিতে পারবে</label>
+  <label class="chk"><input type="radio" name="mode" id="mPin" value="pin" checked> শুধু তালিকাভুক্ত শিক্ষার্থী (রোল ও গোপন পিন দিয়ে)</label>
+  <label class="chk"><input type="radio" name="mode" id="mOpen" value="open"> যে কেউ (নাম, রোল, শ্রেণি ও শাখা লিখে, পিন লাগবে না)</label>
   <div class="row">
     <div><label for="inMin">মোট সময় (মিনিট)</label><input type="number" id="inMin" min="1" value="20"></div>
-    <div><label for="inSec">কোন শ্রেণি/শাখার জন্য (ফাঁকা রাখলে সবার জন্য)</label><input type="text" id="inSec" placeholder="যেমন: একাদশ-ক"></div>
+    <div id="secWrap"><label for="inSec">কোন শ্রেণি/শাখার জন্য (ফাঁকা রাখলে সবার জন্য)</label><input type="text" id="inSec" placeholder="যেমন: একাদশ-ক"></div>
   </div>
   <label class="chk"><input type="checkbox" id="chkShuf" checked> প্রত্যেক শিক্ষার্থী এলোমেলো ক্রমে প্রশ্ন পাবে (একই উদ্দীপকের প্রশ্ন একসাথে থাকবে)</label>
   <label class="chk"><input type="checkbox" id="chkShow"> জমা দেওয়ার পর শিক্ষার্থী ভুলগুলোর সঠিক উত্তর ও ব্যাখ্যা দেখবে</label>
@@ -360,7 +363,7 @@ $("btnCreate").onclick = async () => {
   $("btnCreate").disabled = true; msg(m, "পরীক্ষা তৈরি হচ্ছে, একটু অপেক্ষা করুন...", "info");
   try {
     const d = await call({ action: "create", pass: pass(), title, minutes: +en($("inMin").value) || 20, section: $("inSec").value.trim(),
-      shuffle: $("chkShuf").checked, showAns: $("chkShow").checked,
+      shuffle: $("chkShuf").checked, showAns: $("chkShow").checked, open: $("mOpen").checked,
       questions: arr.map(q => ({ src: q.key.replace(".html", ""), t: q.t, s: q.s, tag: q.tag || "", st: q.st || null, o: q.o, a: q.a, e: q.e || "", p: q.p || null })) });
     if (!d.ok) throw new Error(d.msg);
     localStorage.setItem("examPass", pass());
@@ -371,6 +374,8 @@ $("btnCreate").onclick = async () => {
   } catch (e) { msg(m, "তৈরি হয়নি: " + e.message, "err"); }
   $("btnCreate").disabled = false;
 };
+function modeUI() { $("secWrap").style.visibility = $("mOpen").checked ? "hidden" : "visible"; }
+$("mPin").onchange = modeUI; $("mOpen").onchange = modeUI;
 function copy(t, btn) {
   const done = () => { const o = btn.textContent; btn.textContent = "কপি হয়েছে ✔"; setTimeout(() => btn.textContent = o, 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => prompt("লিংকটি কপি করুন:", t)); else prompt("লিংকটি কপি করুন:", t);
@@ -399,7 +404,7 @@ async function loadList() {
     if (!d.ok) return box.textContent = d.msg;
     if (!d.exams.length) return box.textContent = "এখনো কোনো পরীক্ষা তৈরি হয়নি।";
     box.innerHTML = `<table class="ex-t"><tr><th>কোড</th><th>শিরোনাম</th><th class="hm">প্রশ্ন / সময়</th><th>জমা</th><th>অবস্থা</th><th></th></tr>` +
-      d.exams.map(x => `<tr><td><b>${x.code}</b></td><td>${x.title}${x.section ? `<div class="src">শাখা: ${x.section}</div>` : ""}${(x.files || []).length ? `<div class="src">${x.status === "চালু" ? "অনুশীলন কুইজ বন্ধ" : "অধ্যায়"}: ${x.files.map(chName).join("; ")}</div>` : ""}</td><td class="hm">${bn(x.n)}টি / ${bn(x.minutes)} মি.</td><td>${bn(x.done)} জন</td>
+      d.exams.map(x => `<tr><td><b>${x.code}</b></td><td>${x.title}${x.open ? `<div class="src" style="color:var(--ok)">খোলা পরীক্ষা (পিন ছাড়া)</div>` : ""}${!x.open && x.section ? `<div class="src">শাখা: ${x.section}</div>` : ""}${(x.files || []).length ? `<div class="src">${x.status === "চালু" ? "অনুশীলন কুইজ বন্ধ" : "অধ্যায়"}: ${x.files.map(chName).join("; ")}</div>` : ""}</td><td class="hm">${bn(x.n)}টি / ${bn(x.minutes)} মি.</td><td>${bn(x.done)} জন</td>
         <td class="${x.status === "চালু" ? "st-on" : "st-off"}">${x.status}</td>
         <td><button class="btn small ghost" data-c="${x.code}" data-a="copy">লিংক</button> <button class="btn small ghost" data-c="${x.code}" data-a="${x.status === "চালু" ? "off" : "on"}">${x.status === "চালু" ? "বন্ধ করো" : "চালু করো"}</button> <button class="btn small ghost" data-c="${x.code}" data-a="del">মুছে ফেলো</button></td></tr>`).join("") + `</table>`;
     box.querySelectorAll("button").forEach(b => b.onclick = async () => {
