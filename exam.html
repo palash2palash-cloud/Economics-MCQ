@@ -169,8 +169,8 @@ footer{text-align:center;font-size:13px;color:var(--muted);padding:20px 16px 28p
     <div><b id="rS" style="color:var(--warn)"></b>উত্তর দেওয়া হয়নি</div>
   </div>
   <div id="rNote" class="muted"></div>
-  <div style="margin-top:16px" id="revWrap" class="hidden"><button class="btn ghost" id="btnReview">ভুলগুলো দেখো</button></div>
-  <div id="rList" class="hidden" style="text-align:left;margin-top:16px"></div>
+  <div style="margin-top:16px" id="revWrap" class="hidden"><button class="btn ghost" id="btnReview">সমাধান লুকাও</button></div>
+  <div id="rList" style="text-align:left;margin-top:16px"></div>
 </section>
 
 </div>
@@ -362,15 +362,17 @@ function showResult(r, key, note) {
   $("rC").textContent = bn(r.c); $("rW").textContent = bn(r.w); $("rS").textContent = bn(r.skip);
   if (key && list.length) {
     $("revWrap").classList.remove("hidden");
-    $("rList").innerHTML = list.map((q, k) => {
+    const body = list.map((q, k) => {
       const p = ans[q.i], a = key[q.i].a;
       if (p === a) return "";
       const your = p == null ? "উত্তর দেওয়া হয়নি" : `(${L[p]}) ${q.o[p]}`;
       return `<div class="rev"><b>${bn(k + 1)}. ${q.s}</b><br><span class="w">তোমার উত্তর: ${your}</span><br><span class="c">সঠিক উত্তর: (${L[a]}) ${q.o[a]}</span>${key[q.i].e ? `<br><span style="color:#555">${key[q.i].e}</span>` : ""}</div>`;
-    }).join("") || "<p class='center'>কোনো ভুল নেই!</p>";
+    }).join("");
+    $("rList").innerHTML = body ? `<h3 style="margin:0 0 4px;font-weight:normal;color:var(--acc)">ভুল ও বাদ পড়া প্রশ্নের সমাধান</h3>` + body : "<p class='center'>কোনো ভুল নেই, সব উত্তর সঠিক!</p>";
+    if (!body) $("revWrap").classList.add("hidden");
   }
 }
-$("btnReview").onclick = () => $("rList").classList.toggle("hidden");
+$("btnReview").onclick = () => { const h = $("rList").classList.toggle("hidden"); $("btnReview").textContent = h ? "ভুলগুলোর সমাধান দেখো" : "সমাধান লুকাও"; };
 if (!API) msg($("loginMsg"), "এই পেজে এখনো সার্ভারের ঠিকানা বসানো হয়নি। শিক্ষককে জানাও।", "err");
 </script>
 </body>
