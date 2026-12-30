@@ -53,6 +53,14 @@ a.ch.ex .n{border-color:#1e7a3c;color:#1e7a3c;background:#eef8f1;font-size:20px}
 a.ch.ex .go{background:#1e7a3c}
 a.ch.ex:hover{border-color:#1e7a3c;box-shadow:0 6px 16px rgba(30,122,60,.16)}
 a.ch.tch{border-style:dashed}
+.paper.prep .ph{background:linear-gradient(90deg,#fdf1dc,#fff)}
+.paper.prep .ph .pn{background:linear-gradient(140deg,#9a5b00,#c8902e);box-shadow:0 3px 8px rgba(154,91,0,.3);font-size:22px}
+.paper.prep .ph h2{color:#8a4f00}
+a.ch.pr{border-color:#e6c48a;background:#fffbf3}
+a.ch.pr .n{border-color:#9a5b00;color:#9a5b00;background:#fdf1dc;font-size:20px}
+a.ch.pr .go{background:#9a5b00}
+a.ch.pr:hover{border-color:#9a5b00;box-shadow:0 6px 16px rgba(154,91,0,.18)}
+a.ch.pr .chip{background:#fdf1dc;color:#8a4f00}
 </style></head><body>
 <header class="hero">
   <div class="badge">এইচএসসি · অর্থনীতি</div>
@@ -85,6 +93,8 @@ var PAPERS=[
 [10,"উন্নয়ন পরিকল্পনা",110,"paper2-chapter10.html",5]
 ]]
 ];
+/* নির্বাচনি পরীক্ষার প্রস্তুতি: পরীক্ষা শেষে prep-manage.html পেজ থেকে মুছে ফেলা যায় (তখন এটি null হয়) */
+var PREP={"title": "নির্বাচনি পরীক্ষার প্রস্তুতি-২০২৭", "files": [["test-prep-paper1.html", "অর্থনীতি ১ম পত্র", 315, 10]]};
 var bn=function(n){return String(n).replace(/\d/g,function(d){return"০১২৩৪৫৬৭৮৯"[d]})};
 var ORD={1:"১ম",2:"২য়",3:"৩য়",4:"৪র্থ",5:"৫ম",6:"৬ষ্ঠ",7:"৭ম",8:"৮ম",9:"৯ম",10:"১০ম"};
 var nc=0,nq=0;
@@ -103,5 +113,10 @@ document.getElementById("list").insertAdjacentHTML("afterbegin",'<section class=
  (TQ?'<a class="ch ex tch" href="exam-builder.html"><span class="n">+</span><span class="t"><span class="nm"><em>শুধু শিক্ষকের জন্য</em>পরীক্ষা তৈরি করো</span><span class="chips"><span class="chip g">প্রশ্ন বাছাই</span><span class="chip g">ফলাফল গুগল শিটে</span></span></span><span class="go" aria-hidden="true">›</span></a>'+
  '<a class="ch ex tch" href="question-editor.html"><span class="n">✎</span><span class="t"><span class="nm"><em>শুধু শিক্ষকের জন্য</em>প্রশ্ন সম্পাদনা</span><span class="chips"><span class="chip g">প্রশ্ন সংশোধন</span><span class="chip g">নতুন প্রশ্ন যোগ</span></span></span><span class="go" aria-hidden="true">›</span></a>':'')+
  '</div></section>');
+/* নির্বাচনি পরীক্ষার প্রস্তুতি: চালু থাকলে সবার ওপরে কার্ড, শিক্ষকের লিংকে মুছে ফেলার বোতাম */
+if(PREP||TQ){document.getElementById("list").insertAdjacentHTML("afterbegin",'<section class="paper prep"><div class="ph"><span class="pn">★</span><div><h2>'+(PREP?PREP.title:"নির্বাচনি পরীক্ষার প্রস্তুতি")+'</h2><small>'+(PREP?"সব অধ্যায়ের বাছাই করা প্রশ্ন কুইজ আকারে অনুশীলন করো":"এখন শিক্ষার্থীরা এই অংশ দেখছে না")+'</small></div></div><div class="chs">'+
+ (PREP?PREP.files.map(function(f){return'<a class="ch pr" href="'+f[0]+TQ+'"><span class="n">★</span><span class="t"><span class="nm"><em>প্রস্তুতি কুইজ</em>'+f[1]+'</span><span class="chips"><span class="chip">'+bn(f[2])+'টি প্রশ্ন</span><span class="chip">'+bn(f[3])+'টি অধ্যায়</span><span class="chip">⏱ টাইমারসহ</span></span></span><span class="go" aria-hidden="true">›</span></a>'}).join(""):'')+
+ (TQ?'<a class="ch pr tch" href="prep-manage.html"><span class="n">⚙</span><span class="t"><span class="nm"><em>শুধু শিক্ষকের জন্য</em>প্রস্তুতি অংশ মুছে ফেলা</span><span class="chips"><span class="chip">নির্বাচনি পরীক্ষা শেষ হলে</span></span></span><span class="go" aria-hidden="true">›</span></a>':'')+
+ '</div></section>');}
 </script>
 </body></html>
